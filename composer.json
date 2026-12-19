@@ -11,7 +11,7 @@
         }
     ],
     "require": {
-        "ibexa/admin-ui": "^5.0.2"
+        "se7enxweb/admin-ui": "^5.0.5"
     },
     "require-dev": {
         "se7enxweb/rest": "^5.0.11",
