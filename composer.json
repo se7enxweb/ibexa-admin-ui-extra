@@ -14,6 +14,7 @@
         "ibexa/admin-ui": "^5.0.2"
     },
     "require-dev": {
+        "se7enxweb/rest": "^5.0.11",
         "ibexa/graphql": "^5.0.2",
         "phpunit/phpunit": "^10",
         "matthiasnoback/symfony-dependency-injection-test": "^6.0.0"
@@ -38,5 +39,7 @@
     },
     "scripts": {
         "test": "@php vendor/bin/phpunit --colors=always"
-    }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
 }
