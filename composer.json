@@ -1,5 +1,5 @@
 {
-    "name": "netgen/ibexa-admin-ui-extra",
+    "name": "se7enxweb/ibexa-admin-ui-extra",
     "description": "Netgen's extra Admin UI bits for Ibexa CMS",
     "type": "ezplatform-bundle",
     "homepage": "https://github.com/netgen/ibexa-admin-ui-extra",
@@ -11,11 +11,14 @@
         }
     ],
     "require": {
-        "ibexa/admin-ui": "^4.6"
+        "se7enxweb/admin-ui": "^4.6.33.1"
+    },
+    "replace": {
+        "netgen/ibexa-admin-ui-extra": "self.version"
     },
     "require-dev": {
-        "netgen/ibexa-site-api": "^6.1",
-        "ibexa/graphql": "^4.5",
+        "se7enxweb/ibexa-site-api": "^6.3.2.1",
+        "se7enxweb/graphql": "^4.6.33.1",
         "phpunit/phpunit": "^10",
         "matthiasnoback/symfony-dependency-injection-test": "^4.1"
     },
@@ -31,7 +34,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-master": "1.x-dev"
+            "dev-1.6": "1.6.x-dev"
         }
     },
     "config": {
