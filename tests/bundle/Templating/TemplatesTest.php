@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * @copyright Copyright (C) 1998 - 2026 Exponential Foundation and 7x; All rights reserved.
+ */
+
 declare(strict_types=1);
 
 namespace Netgen\IbexaAdminUIExtra\Tests\Templating;
@@ -19,6 +23,7 @@ use Twig\Source;
 use function array_diff;
 use function array_unique;
 use function array_values;
+use function class_exists;
 use function dirname;
 use function file_get_contents;
 use function is_string;
@@ -29,6 +34,7 @@ use function preg_replace;
 use function property_exists;
 use function sprintf;
 use function str_ends_with;
+use function str_starts_with;
 
 /**
  * Compares what the templates use with what the installed packages offer.
@@ -120,13 +126,13 @@ final class TemplatesTest extends TestCase
     }
 
     /**
-     * Knows the functions, filters, tests and tags of all installed Twig extensions. They are only parsed and never
-     * called, so the extensions do not need their services.
+     * Knows the functions, filters, tests and tags of this package and of all installed Twig extensions. They are only
+     * parsed and never called, so the extensions get stubs instead of their services.
      */
     private function createTwig(): Environment
     {
         $twig = new Environment(new ArrayLoader());
-        $files = (new Finder())->files()->in($this->getVendorDirectory())->name('*Extension.php')->notPath('#(^|/)tests?/#i')
+        $files = (new Finder())->files()->in([$this->getVendorDirectory(), dirname(self::VIEWS, 2)])->name('*Extension.php')->notPath('#(^|/)tests?/#i')
             ->contains('/extends AbstractExtension|implements .*ExtensionInterface/');
 
         foreach ($files as $file) {
@@ -154,13 +160,47 @@ final class TemplatesTest extends TestCase
 
         try {
             $class = new ReflectionClass($namespace[1] . '\\' . $class[1]);
-            $needsServices = ($class->getConstructor()?->getNumberOfRequiredParameters() ?? 0) > 0;
-            $extension = $needsServices ? $class->newInstanceWithoutConstructor() : $class->newInstance();
+            $extension = $this->createWithStubs($class);
         } catch (Throwable) {
             return null;
         }
 
         return $extension instanceof ExtensionInterface ? $extension : null;
+    }
+
+    /**
+     * @param ReflectionClass<object> $class
+     */
+    private function createWithStubs(ReflectionClass $class): object
+    {
+        try {
+            $arguments = [];
+
+            foreach ($class->getConstructor()?->getParameters() ?? [] as $parameter) {
+                if ($parameter->isOptional()) {
+                    break;
+                }
+
+                $arguments[] = $this->createArgument((string) $parameter->getType());
+            }
+
+            return $class->newInstanceArgs($arguments);
+        } catch (Throwable) {
+            return $class->newInstanceWithoutConstructor();
+        }
+    }
+
+    private function createArgument(string $type): mixed
+    {
+        return match (true) {
+            str_starts_with($type, '?') => null,
+            $type === 'array', $type === 'iterable' => [],
+            $type === 'string' => '',
+            $type === 'bool' => false,
+            $type === 'int', $type === 'float' => 0,
+            class_exists($type) && (new ReflectionClass($type))->isFinal() => (new ReflectionClass($type))->newInstanceWithoutConstructor(),
+            default => $this->createStub($type),
+        };
     }
 
     private function getParent(string $code): ?string
