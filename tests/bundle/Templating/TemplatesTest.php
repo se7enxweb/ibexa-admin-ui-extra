@@ -42,10 +42,11 @@ final class TemplatesTest extends TestCase
     #[DataProvider('provideTemplates')]
     public function testFunctionsFiltersAndTagsExist(string $path): void
     {
-        $this->expectNotToPerformAssertions();
-
         $twig = self::$twig ??= $this->createTwig();
         $twig->parse($twig->tokenize(new Source((string) file_get_contents($path), $path)));
+
+        // An unknown name would have thrown an exception
+        $this->addToAssertionCount(1);
     }
 
     #[DataProvider('provideTemplates')]
@@ -152,7 +153,9 @@ final class TemplatesTest extends TestCase
         }
 
         try {
-            $extension = (new ReflectionClass($namespace[1] . '\\' . $class[1]))->newInstanceWithoutConstructor();
+            $class = new ReflectionClass($namespace[1] . '\\' . $class[1]);
+            $needsServices = ($class->getConstructor()?->getNumberOfRequiredParameters() ?? 0) > 0;
+            $extension = $needsServices ? $class->newInstanceWithoutConstructor() : $class->newInstance();
         } catch (Throwable) {
             return null;
         }
